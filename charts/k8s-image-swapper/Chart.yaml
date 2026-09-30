@@ -2,7 +2,7 @@ apiVersion: v2
 name: k8s-image-swapper
 description: Mirror images into your own registry and swap image references automatically.
 type: application
-version: 1.16.0
+version: 1.17.0
 appVersion: 1.6.11
 home: https://github.com/estahn/charts/tree/main/charts/k8s-image-swapper
 keywords:
@@ -15,8 +15,8 @@ maintainers:
     name: estahn
 annotations:
   artifacthub.io/changes: |
-    - kind: changed
-      description: "Default config.dryRun to false. k8s-image-swapper 2.0.0 makes dryRun work, so the old default of true would stop all swaps"
+    - kind: added
+      description: "Optional lifecycle hooks (e.g. a preStop sleep) and terminationGracePeriodSeconds, so the webhook keeps serving while its endpoint is removed during termination"
   artifacthub.io/images: |
     - name: k8s-image-swapper
       image: ghcr.io/estahn/k8s-image-swapper:1.6.11

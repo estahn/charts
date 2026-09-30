@@ -57,6 +57,14 @@ securityContext:
     drop:
       - ALL
 
+# -- Lifecycle hooks for the k8s-image-swapper container, for example a preStop sleep so the webhook keeps serving while its endpoint is removed.
+# On Kubernetes 1.30+ use the built-in sleep action: `preStop: {sleep: {seconds: 15}}`.
+# The `exec` form (`/bin/sleep`) only works while the image ships a shell userland.
+lifecycle: {}
+
+# -- (int) Optional duration in seconds the pod needs to terminate gracefully. Uses the Kubernetes default (30) when unset
+terminationGracePeriodSeconds: null
+
 service:
   type: ClusterIP
   port: 443
