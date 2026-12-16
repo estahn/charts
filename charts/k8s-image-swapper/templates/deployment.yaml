@@ -41,8 +41,12 @@ spec:
             {{- toYaml .Values.securityContext | nindent 12 }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          {{- if or .Values.awsSecretName .Values.extraEnv }}
           env:
+            # Writable locations for the non-root user; the root filesystem is read-only.
+            - name: HOME
+              value: /tmp
+            - name: TMPDIR
+              value: /tmp
             {{- if .Values.awsSecretName }}
             - name: AWS_ACCESS_KEY_ID
               valueFrom:
@@ -58,7 +62,6 @@ spec:
             {{- with .Values.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
-          {{- end }}
           args:
             - --config=/.k8s-image-swapper.yaml
             {{- if .Values.certmanager.enabled }}

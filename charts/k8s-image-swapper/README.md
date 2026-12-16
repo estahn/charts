@@ -1,6 +1,6 @@
 # k8s-image-swapper
 
-![Version: 1.12.0](https://img.shields.io/badge/Version-1.12.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.5.10](https://img.shields.io/badge/AppVersion-1.5.10-informational?style=flat-square)
+![Version: 1.15.0](https://img.shields.io/badge/Version-1.15.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.6.11](https://img.shields.io/badge/AppVersion-1.6.11-informational?style=flat-square)
 
 Mirror images into your own registry and swap image references automatically.
 
@@ -33,7 +33,7 @@ Mirror images into your own registry and swap image references automatically.
 | commonLabels | object | `{}` | Labels that will be added on all the resources (not in selectors) |
 | config.dryRun | bool | `true` |  |
 | config.logFormat | string | `"console"` |  |
-| config.logLevel | string | `"debug"` |  |
+| config.logLevel | string | `"info"` |  |
 | config.source.filters[0].jmespath | string | `"obj.metadata.namespace == 'kube-system'"` |  |
 | config.target.aws.accountId | string | `"12345678"` |  |
 | config.target.aws.region | string | `"ap-southeast-2"` |  |
@@ -51,28 +51,33 @@ Mirror images into your own registry and swap image references automatically.
 | image.repository | string | `"ghcr.io/estahn/k8s-image-swapper"` |  |
 | image.tag | string | `""` |  |
 | imagePullSecrets | list | `[]` |  |
-| kubeVersionOverride | string | `""` |  |
 | nameOverride | string | `""` |  |
+| networkPolicy | object | `{"enabled":false,"from":[]}` | Restrict ingress to the webhook port. Off by default because the API server's source address differs per cluster (host network, managed control plane, custom CNI). |
+| networkPolicy.from | list | `[]` | Peers allowed to reach the webhook port, as NetworkPolicy `from` entries. Empty allows every source on the webhook port only. Set this to your API server's addresses, e.g. `[{ipBlock: {cidr: 10.0.0.0/16}}]`. |
 | nodeSelector | object | `{}` |  |
+| patch.affinity | object | `{}` |  |
 | patch.enabled | bool | `true` |  |
 | patch.image.pullPolicy | string | `"IfNotPresent"` |  |
-| patch.image.repository | string | `"k8s.gcr.io/ingress-nginx/kube-webhook-certgen"` |  |
-| patch.image.tag | string | `"v1.3.0"` |  |
+| patch.image.repository | string | `"registry.k8s.io/ingress-nginx/kube-webhook-certgen"` |  |
+| patch.image.sha | string | `"01038e7de14b78d702d2849c3aad72fd25903c4765af63cf16aa3398f5d5f2dd"` | Image digest, without the `sha256:` prefix. Set to "" to pull by tag only. |
+| patch.image.tag | string | `"v1.6.9"` |  |
 | patch.nodeSelector | object | `{}` |  |
 | patch.podAnnotations | object | `{}` |  |
+| patch.podSecurityContext | object | `{"runAsGroup":65532,"runAsNonRoot":true,"runAsUser":65532,"seccompProfile":{"type":"RuntimeDefault"}}` | Pod security context for the certificate jobs |
 | patch.priorityClassName | string | `""` |  |
 | patch.resources | object | `{}` |  |
+| patch.securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}` | Container security context for the certificate jobs |
+| patch.tolerations | list | `[]` |  |
 | pdb.enabled | bool | `false` |  |
 | pdb.minAvailable | string | `"1"` |  |
 | podAnnotations | object | `{}` |  |
-| podSecurityContext | object | `{}` |  |
-| podSecurityPolicy.enabled | bool | `false` |  |
+| podSecurityContext | object | `{"fsGroup":65532,"runAsGroup":65532,"runAsNonRoot":true,"runAsUser":65532,"seccompProfile":{"type":"RuntimeDefault"}}` | Pod security context. The defaults meet the Kubernetes "restricted" Pod Security Standard. fsGroup makes projected service account tokens (IRSA, Workload Identity) readable by the non-root user. To drop a default, set the key to null, e.g. `podSecurityContext.runAsUser: null`. |
 | rbac.create | bool | `true` |  |
 | replicaCount | int | `1` |  |
 | resources | object | `{}` |  |
 | secretReader.enabled | bool | `false` |  |
 | secretReader.secretNames | list | `[]` |  |
-| securityContext | object | `{}` |  |
+| securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}` | Container security context. `/tmp` is a writable volume (see `cacheVolume`), so the root filesystem can stay read-only. |
 | service.port | int | `443` |  |
 | service.type | string | `"ClusterIP"` |  |
 | serviceAccount.annotations | object | `{}` |  |
@@ -80,7 +85,7 @@ Mirror images into your own registry and swap image references automatically.
 | serviceAccount.name | string | `""` |  |
 | test.affinity | object | `{}` | Set affinity for the test pod |
 | test.enabled | bool | `true` | Should the test be included with the release |
-| test.image | string | `"busybox"` | The image to use for running the test |
+| test.image | string | `"busybox:1.37.0"` | The image to use for running the test |
 | test.nodeSelector | object | `{}` | Set a node selector for the test pod |
 | test.tolerations | list | `[]` | Set tolerations for the test pod |
 | tolerations | list | `[]` |  |

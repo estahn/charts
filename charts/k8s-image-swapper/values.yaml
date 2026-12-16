@@ -12,8 +12,6 @@ image:
 
 containerPort: 8443
 
-kubeVersionOverride: ""
-
 imagePullSecrets: []
 nameOverride: ""
 fullnameOverride: ""
@@ -38,25 +36,26 @@ deployment:
   annotations: {}
   priorityClassName: ""
 
-# If true, create & use Pod Security Policy resources
-# https://kubernetes.io/docs/concepts/policy/pod-security-policy/
-podSecurityPolicy:
-  enabled: false
-
 podAnnotations: {}
 
+# -- Pod security context. The defaults meet the Kubernetes "restricted" Pod Security Standard.
+# fsGroup makes projected service account tokens (IRSA, Workload Identity) readable by the non-root user.
+# To drop a default, set the key to null, e.g. `podSecurityContext.runAsUser: null`.
 podSecurityContext:
-  {}
-  # fsGroup: 2000
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  fsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
 
+# -- Container security context. `/tmp` is a writable volume (see `cacheVolume`), so the root filesystem can stay read-only.
 securityContext:
-  {}
-  # capabilities:
-  #   drop:
-  #   - ALL
-  # readOnlyRootFilesystem: true
-  # runAsNonRoot: true
-  # runAsUser: 1000
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
 
 service:
   type: ClusterIP
@@ -86,6 +85,15 @@ pdb:
   enabled: false
   minAvailable: "1"
 
+# -- Restrict ingress to the webhook port. Off by default because the API server's source
+# address differs per cluster (host network, managed control plane, custom CNI).
+networkPolicy:
+  enabled: false
+  # -- Peers allowed to reach the webhook port, as NetworkPolicy `from` entries.
+  # Empty allows every source on the webhook port only. Set this to your API server's addresses, e.g.
+  # `[{ipBlock: {cidr: 10.0.0.0/16}}]`.
+  from: []
+
 nodeSelector: {}
 
 tolerations: []
@@ -98,13 +106,31 @@ hostNetwork: false
 patch:
   enabled: true
   image:
-    repository: k8s.gcr.io/ingress-nginx/kube-webhook-certgen
-    tag: v1.3.0
+    repository: registry.k8s.io/ingress-nginx/kube-webhook-certgen
+    tag: v1.6.9
+    # -- Image digest, without the `sha256:` prefix. Set to "" to pull by tag only.
+    sha: "01038e7de14b78d702d2849c3aad72fd25903c4765af63cf16aa3398f5d5f2dd"
     pullPolicy: IfNotPresent
   priorityClassName: ""
   podAnnotations: {}
   nodeSelector: {}
+  affinity: {}
+  tolerations: []
   resources: {}
+  # -- Pod security context for the certificate jobs
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+    seccompProfile:
+      type: RuntimeDefault
+  # -- Container security context for the certificate jobs
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
 
 # You can use cert-manager to handle TLS cert creation and putting it into webhook cfg
 certmanager:
@@ -134,8 +160,10 @@ awsSecretKeys:
 # Private registries are supported via imagePullSecrets on Pods and ServiceAccounts.
 # k8s-image-swapper requires to read the secret containing the docker authentication details
 # and therefore needs to be granted additional permissions. By default the ClusterRole provides
-# access to all secrets in the cluster. By providing secret names via `secretReader.secretNames`
-# the access can be reduced to specific secrets.
+# read access to all secrets in the cluster. By providing secret names via `secretReader.secretNames`
+# the access can be reduced to specific secrets (by name, in every namespace).
+# Note: images mirrored with one namespace's pull secret can then be pulled from the target registry
+# by pods in any namespace.
 secretReader:
   enabled: false
   secretNames: []
@@ -143,7 +171,8 @@ secretReader:
 config:
   dryRun: true
 
-  logLevel: debug
+  # debug logs every pod spec, including environment values. Use it only while troubleshooting.
+  logLevel: info
   logFormat: console
 
   source:
@@ -193,7 +222,7 @@ test:
   # -- Set affinity for the test pod
   affinity: {}
   # -- The image to use for running the test
-  image: busybox
+  image: busybox:1.37.0
   # -- Set a node selector for the test pod
   nodeSelector: {}
   # -- Set tolerations for the test pod
