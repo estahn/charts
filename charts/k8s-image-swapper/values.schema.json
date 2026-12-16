@@ -82,11 +82,11 @@
         "selfHealing": {
           "type": "object",
           "properties": {
-            "enabled": {
-              "type": "boolean"
-            },
             "cooldown": {
               "type": "string"
+            },
+            "enabled": {
+              "type": "boolean"
             }
           }
         },
