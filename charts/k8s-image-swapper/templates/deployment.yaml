@@ -97,6 +97,9 @@ spec:
               mountPath: "/usr/local/certificates/"
               readOnly: true
             {{- end }}
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
       volumes:
         - name: {{ include "k8s-image-swapper.fullname" . }}
           configMap:
@@ -112,6 +115,9 @@ spec:
         - name: webhook-cert
           secret:
             secretName: {{ template "k8s-image-swapper.fullname". }}-cert
+        {{- end }}
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
         {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
