@@ -1,6 +1,6 @@
 # k8s-image-swapper
 
-![Version: 1.13.0](https://img.shields.io/badge/Version-1.13.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.5.10](https://img.shields.io/badge/AppVersion-1.5.10-informational?style=flat-square)
+![Version: 1.15.0](https://img.shields.io/badge/Version-1.15.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.5.10](https://img.shields.io/badge/AppVersion-1.5.10-informational?style=flat-square)
 
 Mirror images into your own registry and swap image references automatically.
 
@@ -45,6 +45,8 @@ Mirror images into your own registry and swap image references automatically.
 | extraEnv | list | `[]` | Additional environment variables to be defined on the container Follows the same syntax as containers.env in a Pod v1 API |
 | extraManifests | list | `[]` | Additional manifests to be deployed Can be either a full object OR a string containing valid YAML |
 | extraManifestsTemplated | list | `[]` | Additional manifests to be deployed. These will be passed through the templating engine Useful if you need to use values from this chart in your manifests |
+| extraVolumeMounts | list | `[]` | Additional volume mounts for the k8s-image-swapper container. Follows the same syntax as containers.volumeMounts in a Pod v1 API |
+| extraVolumes | list | `[]` | Additional volumes for the pod, e.g. a ConfigMap with the files for config.imageVerification (a containers-policy.json and a registries.d directory). Follows the same syntax as volumes in a Pod v1 API |
 | fullnameOverride | string | `""` |  |
 | hostNetwork | bool | `false` |  |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
