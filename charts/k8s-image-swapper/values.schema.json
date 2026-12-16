@@ -153,18 +153,6 @@
       "type": "array",
       "items": {}
     },
-    "extraVolumeMounts": {
-      "type": "array",
-      "items": {
-        "type": "object"
-      }
-    },
-    "extraVolumes": {
-      "type": "array",
-      "items": {
-        "type": "object"
-      }
-    },
     "extraManifests": {
       "type": "array",
       "items": {
@@ -189,6 +177,18 @@
             "type": "string"
           }
         ]
+      }
+    },
+    "extraVolumeMounts": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "extraVolumes": {
+      "type": "array",
+      "items": {
+        "type": "object"
       }
     },
     "fullnameOverride": {
