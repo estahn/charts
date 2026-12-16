@@ -52,6 +52,31 @@ entries:
   k8s-image-swapper:
   - annotations:
       artifacthub.io/changes: |
+        - "Add extraVolumes and extraVolumeMounts, e.g. to mount the files for config.imageVerification"
+      artifacthub.io/images: |
+        - name: k8s-image-webhook
+          image: ghcr.io/estahn/k8s-image-swapper:1.5.10
+    apiVersion: v2
+    appVersion: 1.5.10
+    created: "2026-12-16T13:19:29.972922852Z"
+    description: Mirror images into your own registry and swap image references automatically.
+    digest: 3899c4c97397dff9872ce71644b3b267ac6f7e23c682dd1b93ff40e5608c8c8f
+    home: https://github.com/estahn/charts/tree/main/charts/k8s-image-swapper
+    keywords:
+    - kubernetes
+    - kubernetes-webhook
+    - golang
+    - mutating-webhook
+    maintainers:
+    - email: enrico.stahn@gmail.com
+      name: estahn
+    name: k8s-image-swapper
+    type: application
+    urls:
+    - https://github.com/estahn/charts/releases/download/k8s-image-swapper-1.14.0/k8s-image-swapper-1.14.0.tgz
+    version: 1.14.0
+  - annotations:
+      artifacthub.io/changes: |
         - "Grant pod list and watch permissions when config.selfHealing.enabled is true"
       artifacthub.io/images: |
         - name: k8s-image-webhook
@@ -988,4 +1013,4 @@ entries:
     urls:
     - https://github.com/estahn/charts/releases/download/k8s-image-swapper-0.1.0/k8s-image-swapper-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-16T12:59:35.656848409Z"
+generated: "2026-12-16T13:19:29.973132468Z"
