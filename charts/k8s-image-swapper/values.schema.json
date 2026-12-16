@@ -79,6 +79,17 @@
         "logLevel": {
           "type": "string"
         },
+        "selfHealing": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "cooldown": {
+              "type": "string"
+            }
+          }
+        },
         "source": {
           "type": "object",
           "properties": {
