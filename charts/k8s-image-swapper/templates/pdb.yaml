@@ -9,5 +9,5 @@ spec:
   minAvailable: {{ .Values.pdb.minAvailable }}
   selector:
     matchLabels:
-      app.kubernetes.io/name: {{ include "k8s-image-swapper.fullname" . }}
+      {{- include "k8s-image-swapper.selectorLabels" . | nindent 6 }}
 {{- end }}

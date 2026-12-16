@@ -1,0 +1,29 @@
+# Turns on most optional templates so lint and schema validation cover them.
+imagePullSecrets:
+  - name: registry-a
+  - name: registry-b
+serviceAccount:
+  name: custom-sa
+secretReader:
+  enabled: true
+  secretNames:
+    - regcred
+pdb:
+  enabled: true
+autoscaling:
+  enabled: true
+  targetMemoryUtilizationPercentage: 80
+networkPolicy:
+  enabled: true
+  from:
+    - ipBlock:
+        cidr: 10.0.0.0/8
+config:
+  dryRun: true
+  selfHealing:
+    enabled: true
+extraEnv:
+  - name: EXAMPLE
+    value: "1"
+commonLabels:
+  team: platform
