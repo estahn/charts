@@ -1,4 +1,4 @@
-{{- if .Values.secretReader.enabled -}}
+{{- if or .Values.secretReader.enabled (include "k8s-image-swapper.selfHealing" .) -}}
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -10,6 +10,7 @@ metadata:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 rules:
+  {{- if .Values.secretReader.enabled }}
   - apiGroups:
       - ""
     resources:
@@ -27,4 +28,16 @@ rules:
       - serviceaccounts
     verbs:
       - get
+  {{- end }}
+  {{- if include "k8s-image-swapper.selfHealing" . }}
+  # Self-healing watches pods for images that fail to pull from the target registry.
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - get
+      - list
+      - watch
+  {{- end }}
 {{- end }}

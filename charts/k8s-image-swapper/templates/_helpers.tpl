@@ -77,3 +77,11 @@ Return the target Kubernetes version
 {{- define "k8s-image-swapper.kubeVersion" -}}
   {{- default .Capabilities.KubeVersion.Version .Values.kubeVersionOverride }}
 {{- end -}}
+
+{{/*
+Returns "true" when self-healing is enabled in the k8s-image-swapper config, otherwise an empty string.
+*/}}
+{{- define "k8s-image-swapper.selfHealing" -}}
+{{- $selfHealing := (.Values.config | default dict).selfHealing | default dict -}}
+{{- if $selfHealing.enabled -}}true{{- end -}}
+{{- end }}

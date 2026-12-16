@@ -158,6 +158,11 @@ config:
       accountId: "12345678"
       region: ap-southeast-2
 
+  # Self-healing copies an image again when a pod fails to pull it from the target registry.
+  # Turning it on also grants the service account permission to list and watch pods.
+  # selfHealing:
+  #   enabled: true
+
 dev:
   enabled: false
   webhookURL: https://xxx.ngrok.io
