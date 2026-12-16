@@ -2,28 +2,36 @@ name: Update helm-docs
 
 on: pull_request
 
+permissions:
+  contents: read
+
 env:
   HELM_DOCS_VERSION: "1.11.0"
+  HELM_DOCS_SHA256: 9fc7bc15b55aea3025cd21f9d4e1384d1538beec5f7090cc0b7c45857cad3e57
 
 jobs:
   helm-docs:
     runs-on: ubuntu-latest
     permissions:
+      # Commits regenerated READMEs back to the PR branch (same-repository PRs only).
       contents: write
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         repository: ${{ github.event.pull_request.head.repo.full_name }}
         ref: ${{ github.head_ref }}
-    - name: Install binaries
+
+    - name: Install helm-docs
       run: |
-        mkdir -p $GITHUB_WORKSPACE/bin
-        echo "$GITHUB_WORKSPACE/bin" >> $GITHUB_PATH
-        curl -sSL https://github.com/norwoodj/helm-docs/releases/download/v${{env.HELM_DOCS_VERSION}}/helm-docs_${{env.HELM_DOCS_VERSION}}_Linux_x86_64.tar.gz | tar xvfz - --overwrite -C $GITHUB_WORKSPACE/bin
+        mkdir -p "$GITHUB_WORKSPACE/bin"
+        echo "$GITHUB_WORKSPACE/bin" >> "$GITHUB_PATH"
+        curl -sSLo /tmp/helm-docs.tar.gz "https://github.com/norwoodj/helm-docs/releases/download/v${HELM_DOCS_VERSION}/helm-docs_${HELM_DOCS_VERSION}_Linux_x86_64.tar.gz"
+        echo "${HELM_DOCS_SHA256}  /tmp/helm-docs.tar.gz" | sha256sum -c -
+        tar -xzf /tmp/helm-docs.tar.gz -C "$GITHUB_WORKSPACE/bin" helm-docs
 
     - run: helm-docs
 
-    - uses: stefanzweifel/git-auto-commit-action@v5
+    - uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
       with:
         file_pattern: 'charts/**/README.md'
         commit_message: 'docs: update helm-docs'

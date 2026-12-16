@@ -1,14 +1,27 @@
-name: Auto-Merge
-on:
-  pull_request_target
+name: Dependabot
+
+on: pull_request
+
+permissions:
+  contents: read
 
 jobs:
-  enable-auto-merge:
+  dependabot:
     runs-on: ubuntu-latest
-
-    # if: github.event.pull_request.user.login == 'dependabot[bot]' && contains(github.event.pull_request.labels.*.name, 'dependencies')
+    # Only Dependabot PRs from branches in this repository, judged by the PR author (not github.actor).
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == github.event.pull_request.head.repo.full_name
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
-    - uses: alexwilson/enable-github-automerge-action@main
-      if: github.actor == 'dependabot[bot]' || github.actor == 'dependabot-preview[bot]'
-      with:
-        github-token: "${{ secrets.GITHUB_TOKEN }}"
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      # Patch and minor updates merge once the required checks pass. Major updates wait for a maintainer.
+      - name: Enable auto-merge for patch and minor updates
+        if: steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
