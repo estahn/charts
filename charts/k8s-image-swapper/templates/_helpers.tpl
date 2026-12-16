@@ -72,11 +72,15 @@ Create the name of the service account to use
 {{- end }}
 
 {{/*
-Return the target Kubernetes version
+Image reference for the certificate jobs, pinned by digest when patch.image.sha is set
 */}}
-{{- define "k8s-image-swapper.kubeVersion" -}}
-  {{- default .Capabilities.KubeVersion.Version .Values.kubeVersionOverride }}
+{{- define "k8s-image-swapper.patchImage" -}}
+{{- if .Values.patch.image.sha -}}
+{{ .Values.patch.image.repository }}:{{ .Values.patch.image.tag }}@sha256:{{ .Values.patch.image.sha | trimPrefix "sha256:" }}
+{{- else -}}
+{{ .Values.patch.image.repository }}:{{ .Values.patch.image.tag }}
 {{- end -}}
+{{- end }}
 
 {{/*
 Returns "true" when self-healing is enabled in the k8s-image-swapper config, otherwise an empty string.

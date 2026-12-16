@@ -20,7 +20,6 @@ rules:
       {{- toYaml .Values.secretReader.secretNames | nindent 6 }}
     {{- end }}
     verbs:
-      - watch
       - get
   - apiGroups:
       - ""

@@ -16,16 +16,4 @@ rules:
     verbs:
       - get
       - update
-{{- if .Values.podSecurityPolicy.enabled }}
-{{- $kubeTargetVersion := default .Capabilities.KubeVersion.GitVersion .Values.kubeTargetVersionOverride }}
-{{- if semverCompare "> 1.15.0-0" $kubeTargetVersion }}
-  - apiGroups: ['policy']
-{{- else }}
-  - apiGroups: ['extensions']
-{{- end }}
-    resources: ['podsecuritypolicies']
-    verbs:     ['use']
-    resourceNames:
-    - {{ template "k8s-image-swapper.fullname" . }}
-{{- end }}
 {{- end }}

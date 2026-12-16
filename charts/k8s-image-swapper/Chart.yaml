@@ -2,8 +2,8 @@ apiVersion: v2
 name: k8s-image-swapper
 description: Mirror images into your own registry and swap image references automatically.
 type: application
-version: 1.14.0
-appVersion: 1.5.10
+version: 1.15.0
+appVersion: 1.6.11
 home: https://github.com/estahn/charts/tree/main/charts/k8s-image-swapper
 keywords:
   - kubernetes
@@ -15,7 +15,30 @@ maintainers:
     name: estahn
 annotations:
   artifacthub.io/changes: |
-    - "Add extraVolumes and extraVolumeMounts, e.g. to mount the files for config.imageVerification"
+    - kind: changed
+      description: "Update k8s-image-swapper to 1.6.11"
+    - kind: security
+      description: "Run as non-root with a read-only root filesystem, no capabilities and the RuntimeDefault seccomp profile by default"
+    - kind: security
+      description: "Default config.logLevel to info; debug logs full pod specs"
+    - kind: security
+      description: "Drop the unused watch permission on secrets"
+    - kind: security
+      description: "Move kube-webhook-certgen to registry.k8s.io v1.6.9, pinned by digest, and harden the certificate jobs"
+    - kind: added
+      description: "Optional NetworkPolicy for the webhook port (networkPolicy.enabled)"
+    - kind: fixed
+      description: "ClusterRoleBinding now binds serviceAccount.name when set"
+    - kind: fixed
+      description: "PodDisruptionBudget selector now matches the webhook pods"
+    - kind: fixed
+      description: "Multiple imagePullSecrets on the service accounts"
+    - kind: changed
+      description: "Accept AdmissionReview v1 as well as v1beta1"
+    - kind: removed
+      description: "PodSecurityPolicy support (the API was removed in Kubernetes 1.25)"
   artifacthub.io/images: |
-    - name: k8s-image-webhook
-      image: ghcr.io/estahn/k8s-image-swapper:1.5.10
+    - name: k8s-image-swapper
+      image: ghcr.io/estahn/k8s-image-swapper:1.6.11
+    - name: kube-webhook-certgen
+      image: registry.k8s.io/ingress-nginx/kube-webhook-certgen:v1.6.9@sha256:01038e7de14b78d702d2849c3aad72fd25903c4765af63cf16aa3398f5d5f2dd

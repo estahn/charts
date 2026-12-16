@@ -1,0 +1,5 @@
+# Certificate from cert-manager instead of the certgen jobs.
+patch:
+  enabled: false
+certmanager:
+  enabled: true

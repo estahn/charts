@@ -218,12 +218,29 @@
     "nameOverride": {
       "type": "string"
     },
+    "networkPolicy": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "from": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
     "nodeSelector": {
       "type": "object"
     },
     "patch": {
       "type": "object",
       "properties": {
+        "affinity": {
+          "type": "object"
+        },
         "enabled": {
           "type": "boolean"
         },
@@ -234,6 +251,9 @@
               "type": "string"
             },
             "repository": {
+              "type": "string"
+            },
+            "sha": {
               "type": "string"
             },
             "tag": {
@@ -247,11 +267,20 @@
         "podAnnotations": {
           "type": "object"
         },
+        "podSecurityContext": {
+          "type": "object"
+        },
         "priorityClassName": {
           "type": "string"
         },
         "resources": {
           "type": "object"
+        },
+        "securityContext": {
+          "type": "object"
+        },
+        "tolerations": {
+          "type": "array"
         }
       }
     },
@@ -271,14 +300,6 @@
     },
     "podSecurityContext": {
       "type": "object"
-    },
-    "podSecurityPolicy": {
-      "type": "object",
-      "properties": {
-        "enabled": {
-          "type": "boolean"
-        }
-      }
     },
     "rbac": {
       "type": "object",
