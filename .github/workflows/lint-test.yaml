@@ -1,6 +1,9 @@
 name: Lint and Test Charts
 
-on: pull_request
+on:
+  pull_request:
+  # Started by bump-app-version.yaml on its branch, whose pull request can't trigger workflows.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -54,7 +57,7 @@ jobs:
         if: steps.list-changed.outputs.changed == 'true'
         env:
           CHANGED_CHARTS: ${{ steps.list-changed.outputs.charts }}
-          TARGET: origin/${{ github.base_ref }}
+          TARGET: origin/${{ github.base_ref || 'main' }}
         run: |
           # shellcheck disable=SC2086
           .github/scripts/check-changes-annotation.sh "$TARGET" $CHANGED_CHARTS
