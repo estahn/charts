@@ -82,7 +82,20 @@ if [[ -n "$previous" ]]; then
       [[ -n "${seen[$number]:-}" ]] && continue
       seen[$number]=1
       line="- $title (#$number)"
-      [[ "$author" != *"[bot]" ]] && line+=" by [$author](https://github.com/$author)"
+      # Credit the authors of the PR's commits before the PR's opener, so a contributor whose
+      # commit was carried over into a maintainer's superseding PR is named too.
+      # Commits Claude Code wrote carry the "claude" account; they are not credited.
+      commit_authors=$(gh api "repos/$repo/pulls/$number/commits?per_page=100" \
+        --jq '.[].author.login // empty' 2>/dev/null || true)
+      credits=""
+      declare -A credited=()
+      for login in $commit_authors $author; do
+        [[ "$login" == *"[bot]" || "$login" == "claude" || -n "${credited[$login]:-}" ]] && continue
+        credited[$login]=1
+        credits+="${credits:+, }[$login](https://github.com/$login)"
+      done
+      unset credited
+      [[ -n "$credits" ]] && line+=" by $credits"
       prs+="$line"$'\n'
     else
       prs+="- $subject"$'\n'
