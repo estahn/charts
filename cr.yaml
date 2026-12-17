@@ -1,2 +1,4 @@
 sign: false
 key: ""
+# Written by the release workflow from .github/scripts/release-notes.sh; must be inside the chart package.
+release-notes-file: RELEASE-NOTES.md

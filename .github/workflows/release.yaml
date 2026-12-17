@@ -30,6 +30,22 @@ jobs:
         with:
           version: v3.22.2
 
+      # chart-releaser uses each chart's RELEASE-NOTES.md (see cr.yaml) as the GitHub
+      # release body. Only charts whose version has no release tag yet get one.
+      - name: Generate release notes
+        run: |
+          for chart_dir in charts/*/; do
+            chart_dir=${chart_dir%/}
+            tag="$(yq '.name' "$chart_dir/Chart.yaml")-$(yq '.version' "$chart_dir/Chart.yaml")"
+            if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              continue
+            fi
+            .github/scripts/release-notes.sh "$chart_dir" "$GITHUB_REPOSITORY" > "$chart_dir/RELEASE-NOTES.md"
+            echo "::group::Release notes for $tag"
+            cat "$chart_dir/RELEASE-NOTES.md"
+            echo "::endgroup::"
+          done
+
       - name: Run chart-releaser
         uses: helm/chart-releaser-action@92c6b97fa9f664492a2592e0d1d80bc6bf378957 # v1.9.0
         with:
