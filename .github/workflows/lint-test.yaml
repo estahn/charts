@@ -49,6 +49,16 @@ jobs:
             } >> "$GITHUB_OUTPUT"
           fi
 
+      # The annotation becomes the GitHub release notes, so every chart change must update it.
+      - name: Check artifacthub.io/changes is updated
+        if: steps.list-changed.outputs.changed == 'true'
+        env:
+          CHANGED_CHARTS: ${{ steps.list-changed.outputs.charts }}
+          TARGET: origin/${{ github.base_ref }}
+        run: |
+          # shellcheck disable=SC2086
+          .github/scripts/check-changes-annotation.sh "$TARGET" $CHANGED_CHARTS
+
       - name: Run chart-testing (lint)
         run: ct lint --config ct.yaml
 
