@@ -14,6 +14,8 @@ jobs:
     permissions:
       # chart-releaser creates GitHub releases and pushes the index to gh-pages.
       contents: write
+      # release-notes.sh looks up the pull request and author of each commit.
+      pull-requests: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -33,6 +35,8 @@ jobs:
       # chart-releaser uses each chart's RELEASE-NOTES.md (see cr.yaml) as the GitHub
       # release body. Only charts whose version has no release tag yet get one.
       - name: Generate release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           for chart_dir in charts/*/; do
             chart_dir=${chart_dir%/}

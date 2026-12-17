@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prints Markdown release notes for one chart, built from the artifacthub.io/changes
-# annotation in its Chart.yaml, the app version, the commits since the chart's previous
-# release tag, and a diff link.
+# annotation in its Chart.yaml, the app version, the pull requests since the chart's
+# previous release tag (looked up with `gh` when available), and a diff link.
 #
 # Usage: release-notes.sh <chart-dir> [<repository>]
 # Needs git history with tags (fetch-depth: 0) and mikefarah/yq v4.
@@ -20,14 +20,22 @@ tag="$name-$version"
 previous=$({ git tag -l "$name-[0-9]*"; echo "$tag"; } | sort -uV |
   grep -B1 -x "$tag" | grep -vx "$tag" || true)
 
-changes=$(yq '.annotations["artifacthub.io/changes"] // ""' "$chart_yaml")
+changes_of() {
+  yq '.annotations["artifacthub.io/changes"] // ""' "$1"
+}
+changes=$(changes_of "$chart_yaml")
+# A list copied unchanged from the previous release describes that release, not this one.
+if [[ -n "$previous" && -n "$changes" ]] &&
+  [[ "$changes" == "$(git show "$previous:$chart_yaml" 2>/dev/null | changes_of - || true)" ]]; then
+  changes=""
+fi
 
 if [[ -n "$app_version" ]]; then
   echo "App version: **$app_version**"
   echo
 fi
 
-if [[ -n "$changes" ]]; then
+if [[ -n "$changes" ]] && printf '%s\n' "$changes" | yq -e 'tag == "!!seq"' >/dev/null 2>&1; then
   # Entries are either {kind, description} maps or plain strings (older charts).
   declare -A titles=(
     [security]="Security" [added]="Added" [changed]="Changed"
@@ -47,18 +55,42 @@ if [[ -n "$changes" ]]; then
     printf '%s\n' "$plain" | sed 's/^/- /'
     echo
   fi
-else
+elif [[ -n "$changes" ]]; then
+  # Not valid YAML (e.g. an entry starting with a backtick): use the "- " lines as they are.
+  echo "### Changes"
+  printf '%s\n' "$changes" | grep '^- ' || true
+  echo
+elif [[ -z "$previous" ]]; then
   yq '.description' "$chart_yaml"
   echo
 fi
 
 if [[ -n "$previous" ]]; then
-  commits=$(git log --no-merges --format='%s' "$previous..HEAD" -- "$chart_dir" |
-    grep -v '^docs: update helm-docs$' || true)
-  if [[ -n "$commits" ]]; then
+  # One line per pull request that touched the chart, with its author. Commits without a
+  # pull request (or without API access) are listed by their subject.
+  declare -A seen=()
+  prs=""
+  while IFS=' ' read -r sha subject; do
+    [[ "$subject" == "docs: update helm-docs" ]] && continue
+    pr=""
+    if command -v gh >/dev/null 2>&1; then
+      pr=$(gh api "repos/$repo/commits/$sha/pulls" \
+        --jq '[.[] | select(.merged_at != null)][0] | select(. != null) | "\(.number)\t\(.title)\t\(.user.login)"' 2>/dev/null || true)
+    fi
+    if [[ -n "$pr" ]]; then
+      IFS=$'\t' read -r number title author <<<"$pr"
+      [[ -n "${seen[$number]:-}" ]] && continue
+      seen[$number]=1
+      line="- $title (#$number)"
+      [[ "$author" != *"[bot]" ]] && line+=" by [$author](https://github.com/$author)"
+      prs+="$line"$'\n'
+    else
+      prs+="- $subject"$'\n'
+    fi
+  done < <(git log --no-merges --format='%H %s' "$previous..HEAD" -- "$chart_dir")
+  if [[ -n "$prs" ]]; then
     echo "### Pull requests"
-    # GitHub links "#123" in release notes to the pull request.
-    printf '%s\n' "$commits" | sed 's/^/- /'
+    printf '%s' "$prs"
     echo
   fi
   echo "**Full diff**: https://github.com/$repo/compare/$previous...$tag"
