@@ -1,6 +1,6 @@
 # k8s-image-swapper
 
-![Version: 1.16.0](https://img.shields.io/badge/Version-1.16.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.6.11](https://img.shields.io/badge/AppVersion-1.6.11-informational?style=flat-square)
+![Version: 1.17.0](https://img.shields.io/badge/Version-1.17.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.6.11](https://img.shields.io/badge/AppVersion-1.6.11-informational?style=flat-square)
 
 Mirror images into your own registry and swap image references automatically.
 
@@ -53,6 +53,7 @@ Mirror images into your own registry and swap image references automatically.
 | image.repository | string | `"ghcr.io/estahn/k8s-image-swapper"` |  |
 | image.tag | string | `""` |  |
 | imagePullSecrets | list | `[]` |  |
+| lifecycle | object | `{}` | Lifecycle hooks for the k8s-image-swapper container, for example a preStop sleep so the webhook keeps serving while its endpoint is removed. On Kubernetes 1.30+ use the built-in sleep action: `preStop: {sleep: {seconds: 15}}`. The `exec` form (`/bin/sleep`) only works while the image ships a shell userland. |
 | nameOverride | string | `""` |  |
 | networkPolicy | object | `{"enabled":false,"from":[]}` | Restrict ingress to the webhook port. Off by default because the API server's source address differs per cluster (host network, managed control plane, custom CNI). |
 | networkPolicy.from | list | `[]` | Peers allowed to reach the webhook port, as NetworkPolicy `from` entries. Empty allows every source on the webhook port only. Set this to your API server's addresses, e.g. `[{ipBlock: {cidr: 10.0.0.0/16}}]`. |
@@ -85,6 +86,7 @@ Mirror images into your own registry and swap image references automatically.
 | serviceAccount.annotations | object | `{}` |  |
 | serviceAccount.create | bool | `true` |  |
 | serviceAccount.name | string | `""` |  |
+| terminationGracePeriodSeconds | int | `nil` | Optional duration in seconds the pod needs to terminate gracefully. Uses the Kubernetes default (30) when unset |
 | test.affinity | object | `{}` | Set affinity for the test pod |
 | test.enabled | bool | `true` | Should the test be included with the release |
 | test.image | string | `"busybox:1.37.0"` | The image to use for running the test |
