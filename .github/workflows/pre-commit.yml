@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Started by bump-app-version.yaml on its branch, whose pull request can't trigger workflows.
+  workflow_dispatch:
 
 permissions:
   contents: read

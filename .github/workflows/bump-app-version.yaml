@@ -1,0 +1,103 @@
+name: Bump app version
+
+# Opens a pull request that moves the k8s-image-swapper chart to the newest stable app release.
+# Pre-releases are skipped. Merging the pull request releases the chart (see release.yaml).
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "App version (X.Y.Z) to move to instead of the latest release"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bump-app-version
+  cancel-in-progress: false
+
+env:
+  CHART_DIR: charts/k8s-image-swapper
+  APP_REPO: estahn/k8s-image-swapper
+  HELM_DOCS_VERSION: "1.11.0"
+  HELM_DOCS_SHA256: 9fc7bc15b55aea3025cd21f9d4e1384d1538beec5f7090cc0b7c45857cad3e57
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    permissions:
+      # Pushes the bump branch.
+      contents: write
+      # Opens the pull request.
+      pull-requests: write
+      # Starts the required checks: pull requests opened with GITHUB_TOKEN don't trigger workflows.
+      actions: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Update Chart.yaml
+        id: bump
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: .github/scripts/bump-app-version.sh "$CHART_DIR" "$APP_REPO" "$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Check for an existing branch
+        id: branch
+        if: steps.bump.outputs.changed == 'true'
+        env:
+          BRANCH: app-version/k8s-image-swapper-${{ steps.bump.outputs.version }}
+        run: |
+          echo "name=$BRANCH" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
+            echo "Branch $BRANCH already exists; its pull request is open or was closed on purpose."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install helm-docs
+        if: steps.bump.outputs.changed == 'true' && steps.branch.outputs.exists != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          curl -sSLo /tmp/helm-docs.tar.gz "https://github.com/norwoodj/helm-docs/releases/download/v${HELM_DOCS_VERSION}/helm-docs_${HELM_DOCS_VERSION}_Linux_x86_64.tar.gz"
+          echo "${HELM_DOCS_SHA256}  /tmp/helm-docs.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/helm-docs.tar.gz -C "$RUNNER_TEMP/bin" helm-docs
+
+      - name: Open pull request
+        if: steps.bump.outputs.changed == 'true' && steps.branch.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.branch.outputs.name }}
+          VERSION: ${{ steps.bump.outputs.version }}
+          PREVIOUS: ${{ steps.bump.outputs.previous }}
+          CHART_VERSION: ${{ steps.bump.outputs.chart_version }}
+          LEVEL: ${{ steps.bump.outputs.level }}
+          RELEASE_URL: ${{ steps.bump.outputs.release_url }}
+        run: |
+          helm-docs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add "$CHART_DIR"
+          git commit -m "feat(k8s-image-swapper): update app to $VERSION"
+          git push origin "$BRANCH"
+
+          title="feat(k8s-image-swapper): update app to $VERSION"
+          if [[ "$LEVEL" == "major" ]]; then
+            title="feat(k8s-image-swapper)!: update app to $VERSION"
+          fi
+          body="Moves the chart from k8s-image-swapper $PREVIOUS to [$VERSION]($RELEASE_URL) and bumps the chart to $CHART_VERSION ($LEVEL, matching the app)."
+          if [[ "$LEVEL" == "major" ]]; then
+            body+=$'\n\n'"**Major app release.** Check the app's release notes for config or behaviour changes and add any template, values and artifacthub.io/changes updates to this branch before merging."
+          fi
+          body+=$'\n\n'"Opened by the [Bump app version]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) workflow. Merging it releases chart $CHART_VERSION."
+          gh pr create --base main --head "$BRANCH" --title "$title" --body "$body"
+
+          # Pull requests opened with GITHUB_TOKEN don't trigger pull_request workflows, so run
+          # the required checks on the branch directly. They report on the pull request's head commit.
+          gh workflow run lint-test.yaml --ref "$BRANCH"
+          gh workflow run pre-commit.yml --ref "$BRANCH"
