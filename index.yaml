@@ -52,6 +52,34 @@ entries:
   k8s-image-swapper:
   - annotations:
       artifacthub.io/changes: |
+        - kind: added
+          description: "Optional lifecycle hooks (e.g. a preStop sleep) and terminationGracePeriodSeconds, so the webhook keeps serving while its endpoint is removed during termination"
+      artifacthub.io/images: |
+        - name: k8s-image-swapper
+          image: ghcr.io/estahn/k8s-image-swapper:1.6.11
+        - name: kube-webhook-certgen
+          image: registry.k8s.io/ingress-nginx/kube-webhook-certgen:v1.6.9@sha256:01038e7de14b78d702d2849c3aad72fd25903c4765af63cf16aa3398f5d5f2dd
+    apiVersion: v2
+    appVersion: 1.6.11
+    created: "2026-12-17T09:21:03.498640375Z"
+    description: Mirror images into your own registry and swap image references automatically.
+    digest: e065b813022b2915c67b4d8449d134029141e15bd5642f69e8d83d4fd0ce9e2a
+    home: https://github.com/estahn/charts/tree/main/charts/k8s-image-swapper
+    keywords:
+    - kubernetes
+    - kubernetes-webhook
+    - golang
+    - mutating-webhook
+    maintainers:
+    - email: enrico.stahn@gmail.com
+      name: estahn
+    name: k8s-image-swapper
+    type: application
+    urls:
+    - https://github.com/estahn/charts/releases/download/k8s-image-swapper-1.17.0/k8s-image-swapper-1.17.0.tgz
+    version: 1.17.0
+  - annotations:
+      artifacthub.io/changes: |
         - kind: changed
           description: "Default config.dryRun to false. k8s-image-swapper 2.0.0 makes dryRun work, so the old default of true would stop all swaps"
       artifacthub.io/images: |
@@ -1089,4 +1117,4 @@ entries:
     urls:
     - https://github.com/estahn/charts/releases/download/k8s-image-swapper-0.1.0/k8s-image-swapper-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-17T08:40:05.266241865Z"
+generated: "2026-12-17T09:21:03.498865083Z"
