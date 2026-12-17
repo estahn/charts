@@ -169,7 +169,8 @@ secretReader:
   secretNames: []
 
 config:
-  dryRun: true
+  # -- Only log the copies and swaps instead of making them. Has an effect from k8s-image-swapper 2.0.0 on; earlier versions ignore it.
+  dryRun: false
 
   # debug logs every pod spec, including environment values. Use it only while troubleshooting.
   logLevel: info

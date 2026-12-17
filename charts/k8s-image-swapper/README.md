@@ -1,6 +1,6 @@
 # k8s-image-swapper
 
-![Version: 1.15.0](https://img.shields.io/badge/Version-1.15.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.6.11](https://img.shields.io/badge/AppVersion-1.6.11-informational?style=flat-square)
+![Version: 1.16.0](https://img.shields.io/badge/Version-1.16.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.6.11](https://img.shields.io/badge/AppVersion-1.6.11-informational?style=flat-square)
 
 Mirror images into your own registry and swap image references automatically.
 
@@ -31,7 +31,7 @@ Mirror images into your own registry and swap image references automatically.
 | certmanager.issuerName | string | `""` | If set, the name of the cert-manager issuer to use to issue the cert, otherwise a self-signed issuer will be created |
 | clusterSuffix | string | `"cluster.local"` | The DNS suffix of cluster addresses |
 | commonLabels | object | `{}` | Labels that will be added on all the resources (not in selectors) |
-| config.dryRun | bool | `true` |  |
+| config.dryRun | bool | `false` | Only log the copies and swaps instead of making them. Has an effect from k8s-image-swapper 2.0.0 on; earlier versions ignore it. |
 | config.logFormat | string | `"console"` |  |
 | config.logLevel | string | `"info"` |  |
 | config.source.filters[0].jmespath | string | `"obj.metadata.namespace == 'kube-system'"` |  |
